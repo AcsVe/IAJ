@@ -411,6 +411,8 @@ small{font-size:max(.8125rem,80%)}
         .ft-head > div { margin-bottom: 0 !important; }
         @media (min-width: 768px) { #siteFooter .footer-title { margin-bottom: 12px; } }
         .ft-col { margin-bottom: 18px; }
+        /* التذييل يمتد على عرض الصفحة بدل التضييق في الوسط */
+        @media (min-width: 992px) { #siteFooter .ft-wide { max-width: min(1600px, 94vw); } }
         .ft-contact p { margin-bottom: 8px; }
         .ft-hr { border-color: rgba(197,160,89,.3); margin: 10px 0 18px; }
         .ft-social { margin-bottom: 14px; }
@@ -789,14 +791,14 @@ small{font-size:max(.8125rem,80%)}
 </div>
 
 <footer id="siteFooter"{% if section_bgs.footer and section_bgs.footer.bg_color %} style="{{ section_bgs.footer.bg_css }}"{% endif %}>
-    <div class="container">
+    <div class="container ft-wide">
         <div class="row ft-head align-items-center">
             <div class="col-auto mb-3">{% if settings and settings.site_logo %}<img src="{{ settings.site_logo.url }}" alt="شعار الجائزة" class="footer-logo-img">{% endif %}</div>
             <div class="col mb-3"><h4 class="footer-title mb-1">جائزة انتصار عباس جردانة للثقافة والتعليم</h4><p style="color: #aaa; font-size: 0.9rem; margin: 0;">Intisar Abbas Jardaneh Award</p></div>
         </div>
         <div class="row">
-            <div class="col-md-4 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">عن الجائزة</h5><p class="mb-0" style="color: #ccc; font-size: 0.9rem; line-height: 1.8;">{{ footer.about_text }}</p></div>
-            <div class="col-md-4 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">روابط سريعة</h5><div class="footer-links ft-quick"><a href="{% url 'home' %}#about">الرؤية والرسالة</a><a href="{% url 'home' %}#fields">المجالات</a><a href="{% url 'home' %}#apply">التقديم</a><a href="{% url 'submit_project' %}">نموذج التسجيل</a><a href="{% url 'systems_portal' %}">بوابة أنظمة العمل</a></div></div>
+            <div class="col-md-5 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">عن الجائزة</h5><p class="mb-0" style="color: #ccc; font-size: 0.9rem; line-height: 1.8;">{{ footer.about_text }}</p></div>
+            <div class="col-md-3 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">روابط سريعة</h5><div class="footer-links ft-quick"><a href="{% url 'home' %}#about">الرؤية والرسالة</a><a href="{% url 'home' %}#fields">المجالات</a><a href="{% url 'home' %}#apply">التقديم</a><a href="{% url 'submit_project' %}">نموذج التسجيل</a><a href="{% url 'systems_portal' %}">بوابة أنظمة العمل</a></div></div>
             <div class="col-md-4 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">تواصل معنا</h5><div class="footer-links ft-contact"><p><i class="fas fa-envelope ms-2" style="color: var(--gold);"></i> {{ footer.email }}</p><p><i class="fas fa-phone ms-2" style="color: var(--gold);"></i> <span dir="ltr">{{ footer.phone }}</span></p><p><i class="fas fa-map-marker-alt ms-2" style="color: var(--gold);"></i> {{ footer.address }}</p></div></div>
         </div>
         <hr class="ft-hr">
