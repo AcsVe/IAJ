@@ -9,7 +9,7 @@
   .jf ul label { font-weight: 400; display: inline; }
   .jf .err { color: #ba2121; font-size: 13px; margin-top: 4px; }
 </style>
-<p>أدخل بيانات المحكّم هنا فقط: يُنشأ حسابه، ويُضاف إلى اللجان المختارة، وتصله دعوة بالبريد ليختار كلمة المرور بنفسه.</p>
+<p>{{ intro|default:'أدخل بيانات المحكّم هنا فقط: يُنشأ حسابه، ويُضاف إلى اللجان المختارة، وتصله دعوة بالبريد ليختار كلمة المرور بنفسه.' }}</p>
 <form method="post" class="jf">{% csrf_token %}
   {% for f in form %}
   <div class="row">
@@ -18,6 +18,6 @@
     {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
   </div>
   {% endfor %}
-  <input type="submit" value="إضافة المحكّم" class="default">
+  <input type="submit" value="إضافة" class="default">
 </form>
 {% endblock %}

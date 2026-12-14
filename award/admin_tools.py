@@ -324,3 +324,49 @@ def add_judge(request):
         return redirect('admin_add_judge')
     ctx = {**admin.site.each_context(request), 'title': 'إضافة محكّم', 'form': form}
     return render(request, 'admin/iaj_add_judge.html', ctx)
+
+
+# =====================================================================
+#   إضافة مستخدم للوحة (محرر محتوى أو مدير جائزة) — نموذج واحد بالعربية
+# =====================================================================
+@staff_member_required
+def add_user(request):
+    from django import forms
+    from django.contrib import messages
+    from django.contrib.auth.models import Group, User
+    from django.core.exceptions import PermissionDenied
+    from django.db.models import Q
+    from django.shortcuts import redirect
+    from .admin_portal import _send_invite
+    from .roles import sync_role_groups
+
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+    class UserForm(forms.Form):
+        name = forms.CharField(label='الاسم', max_length=150)
+        email = forms.EmailField(label='البريد الإلكتروني (للدخول)')
+        role = forms.ChoiceField(label='الدور', widget=forms.RadioSelect, initial='editor', choices=(
+            ('editor', 'محرر محتوى الموقع — يعدّل النصوص والصور والأخبار فقط'),
+            ('award', 'مدير الجائزة — الطلبات والتحكيم والنتائج')))
+
+        def clean_email(self):
+            e = self.cleaned_data['email'].strip().lower()
+            if User.objects.filter(Q(email__iexact=e) | Q(username__iexact=e)).exists():
+                raise forms.ValidationError('يوجد حساب بهذا البريد.')
+            return e
+
+    form = UserForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        d = form.cleaned_data
+        sync_role_groups()
+        user = User.objects.create_user(username=d['email'], email=d['email'], first_name=d['name'][:150], is_staff=True)
+        user.set_unusable_password()
+        user.save()
+        user.groups.add(Group.objects.get(name=GROUP_EDITOR if d['role'] == 'editor' else GROUP_AWARD))
+        _send_invite(request, user, intro='تم إنشاء حساب لك في لوحة إدارة موقع الجائزة.')
+        messages.success(request, f'أُضيف {d["name"]} وأُرسلت دعوة إلى {d["email"]} ليختار كلمة المرور بنفسه.')
+        return redirect('admin_add_user')
+    ctx = {**admin.site.each_context(request), 'title': 'إضافة مستخدم للوحة', 'form': form,
+           'intro': 'اكتب الاسم والبريد واختر الدور فقط. تصله دعوة بالبريد ليختار كلمة المرور بنفسه، ولا حاجة لضبط أي صلاحيات.'}
+    return render(request, 'admin/iaj_add_judge.html', ctx)
