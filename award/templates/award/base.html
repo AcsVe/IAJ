@@ -401,7 +401,7 @@ small{font-size:max(.8125rem,80%)}
         html { background: var(--primary); } body { min-height: 100vh; }
 
         /* ===================== Footer ===================== */
-        footer { background-color: var(--primary); color: #ffffff; padding: 34px 0 20px; border-top: 4px solid var(--gold); }
+        footer { background-color: var(--primary); color: #ffffff; padding: 24px 0 14px; border-top: 4px solid var(--gold); }
         .footer-logo-img { width: 80px; height: 80px; object-fit: contain; border: 2px solid var(--gold); padding: 5px; border-radius: 50%; background-color: #fff; }
         .footer-title { color: var(--gold); font-weight: 700; margin-bottom: 20px; font-size: 1.2rem; }
         .footer-links a { color: #cccccc; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.2s; }
@@ -411,6 +411,7 @@ small{font-size:max(.8125rem,80%)}
         .ft-head > div { margin-bottom: 0 !important; }
         @media (min-width: 768px) { #siteFooter .footer-title { margin-bottom: 12px; } }
         .ft-col { margin-bottom: 18px; }
+        @media (min-width: 768px) { .ft-quick { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; } }
         .ft-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
         .ft-brand .footer-logo-img { flex: 0 0 auto; width: 72px; height: 72px; }
         .ft-brand .footer-title { margin-bottom: 2px; font-size: 1.1rem; }
