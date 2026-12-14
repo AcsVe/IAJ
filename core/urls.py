@@ -22,11 +22,11 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('search/', views.search, name='search'),
     path('tracks/<int:pk>/', views.track_detail, name='track_detail'),
-    # الصفحة الرئيسية = بوابة أنظمة العمل؛ موقع الجائزة في /award/
-    path('', sp.systems_portal, name='systems_portal'),
-    path('award/', views.home, name='home'),
+    # الصفحة الرئيسية = موقع الجائزة؛ بوابة أنظمة العمل في /systems/، و/award/ القديم يحوّل إلى /
+    path('', views.home, name='home'),
+    path('award/', RedirectView.as_view(url='/', permanent=True, query_string=True)),
     path('why/', sp.portal_why, name='portal_why'),
-    path('systems/', RedirectView.as_view(url='/', permanent=True)),
+    path('systems/', sp.systems_portal, name='systems_portal'),
     path('systems/ticker.json', sp.systems_ticker, name='systems_ticker'),
     path('favicon.ico', views.favicon),
     path('submit/', views.submit_project, name='submit_project'),
