@@ -36,6 +36,19 @@ def status_badge(status):
                        STATUS_COLORS.get(status, '#666'), dict(STATUS_CHOICES).get(status, status))
 
 
+# إضافة مستخدم: نموذج Django الجاهز معقد (اسم مستخدم وكلمة مرور وقواعد)، فيُحوَّل إلى صفحتنا البسيطة
+from django.contrib.auth.admin import UserAdmin as _BaseUserAdmin  # noqa: E402
+from django.shortcuts import redirect as _redirect  # noqa: E402
+
+
+class SimpleUserAdmin(_BaseUserAdmin):
+    def add_view(self, request, form_url='', extra_context=None):
+        return _redirect('admin_add_user')
+
+
+admin.site.unregister(User)
+admin.site.register(User, SimpleUserAdmin)
+
 try:
     admin.site.unregister(SuccessPageContent)   # لم تعد مستخدمة — صفحة الطلب في حساب المدرسة تحل محلها
 except admin.sites.NotRegistered:

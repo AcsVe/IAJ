@@ -797,3 +797,12 @@ class WorkPortalSystemAdmin(admin.ModelAdmin):
     @admin.action(description='إخفاء الأنظمة المحددة')
     def make_inactive(self, request, qs):
         qs.update(is_active=False)
+
+
+# بطاقات بوابة الأنظمة ونصوصها لا تُعرض في لوحة الإدارة (تبقى بياناتها والصفحة /systems/ كما هي)
+from .models import WorkPortalSetting as _WPSet, WorkPortalSystem as _WPSys  # noqa: E402
+for _m in (_WPSet, _WPSys):
+    try:
+        admin.site.unregister(_m)
+    except admin.sites.NotRegistered:
+        pass

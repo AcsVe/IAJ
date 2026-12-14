@@ -98,10 +98,9 @@ class SystemsPortalTest(TestCase):
         from django.contrib.auth.models import User
         User.objects.create_superuser('root', 'r@x.test', 'Pass-12345-x')
         self.client.force_login(User.objects.get(username='root'))
-        for u in ('/admin/award/workportalsystem/', '/admin/award/workportalsystem/1/change/',
-                  '/admin/award/workportalsetting/', '/admin/'):
-            self.assertEqual(self.client.get(u).status_code, 200, u)
-        self.assertIn('بوابة أنظمة العمل', self.client.get('/admin/').content.decode())
+        self.assertEqual(self.client.get('/admin/').status_code, 200)
+        self.assertEqual(self.client.get('/admin/award/workportalsystem/').status_code, 404)
+        self.assertNotIn('workportal', self.client.get('/admin/').content.decode())
 
     def test_editor_does_not_see_portal_links(self):
         from django.contrib.auth.models import User
@@ -140,6 +139,12 @@ class SystemsPortalTest(TestCase):
         self.assertFalse(u.has_perm('award.change_workportalsystem'))
         self.client.force_login(u)
         self.assertEqual(self.client.get('/admin/add-user/').status_code, 403)
+
+    def test_default_user_add_redirects_to_simple_page(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser('root5', 'r5@x.test', 'Pass-12345-x'))
+        r = self.client.get('/admin/auth/user/add/')
+        self.assertEqual((r.status_code, r['Location']), (302, '/admin/add-user/'))
 
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
