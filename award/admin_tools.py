@@ -180,9 +180,9 @@ def _target_path(obj):
     if name == 'Announcement':
         return f'/announcements/{pk}/'
     if name in ('WorkPortalSystem', 'WorkPortalSetting'):
-        return '/'                                   # الصفحة الرئيسية = بوابة أنظمة العمل
+        return '/systems/'                           # بوابة أنظمة العمل
     return {'Photo': '/photos/', 'MediaGallery': '/photos/', 'Video': '/videos/', 'SuccessStory': '/success-stories/',
-            'Winner': '/winners/', 'WinnerCategory': '/winners/'}.get(name, '/award/')
+            'Winner': '/winners/', 'WinnerCategory': '/winners/'}.get(name, '/')
 
 
 def _render_site_page(request, path):
@@ -246,10 +246,10 @@ def preview(request, app_label, model_name):
                     raise _Rollback(resp)
                 obj = (model.objects.filter(pk=object_id).first() if object_id
                        else model.objects.order_by('-pk').first())
-                path = _target_path(obj) if obj is not None else '/award/'
+                path = _target_path(obj) if obj is not None else '/'
                 page = _render_site_page(request, path)
-                if page.status_code == 404 and path != '/award/':
-                    page = _render_site_page(request, '/award/')
+                if page.status_code == 404 and path != '/':
+                    page = _render_site_page(request, '/')
                 raise _Rollback(page)
         except _Rollback as rb:
             resp = rb.response

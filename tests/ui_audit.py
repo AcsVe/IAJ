@@ -40,7 +40,7 @@ for _ in range(120):
     except Exception:
         time.sleep(0.5)
 
-PUBLIC = ['/', '/award/', '/why/', '/systems/', '/tracks/{track}/', '/search/?q=%D8%AC%D8%A7%D8%A6%D8%B2%D8%A9', '/news/',
+PUBLIC = ['/', '/why/', '/systems/', '/tracks/{track}/', '/search/?q=%D8%AC%D8%A7%D8%A6%D8%B2%D8%A9', '/news/',
           '/news/{news}/', '/photos/', '/videos/', '/success-stories/', '/statistics/', '/winners/', '/cycles/',
           '/cycles/{cycle}/', '/announcements/', '/verify/', '/submit/', '/accounts/login/', '/accounts/signup/',
           '/accounts/password-reset/', '/no-such-page/']
