@@ -411,10 +411,19 @@ small{font-size:max(.8125rem,80%)}
         .ft-head > div { margin-bottom: 0 !important; }
         @media (min-width: 768px) { #siteFooter .footer-title { margin-bottom: 12px; } }
         .ft-col { margin-bottom: 18px; }
+        .ft-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .ft-brand .footer-logo-img { flex: 0 0 auto; width: 72px; height: 72px; }
+        .ft-brand .footer-title { margin-bottom: 2px; font-size: 1.1rem; }
+        .ft-en { color: #aaa; font-size: .9rem; margin: 0; }
+        .ft-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+        .ft-bottom .ft-copy { color: #b9b9b0; font-size: .85rem; }
+        .ft-bottom .ft-social { margin: 0; }
+        .ft-bottom .social-wrap { flex-direction: row; gap: 12px; }
+        @media (max-width: 767px) { .ft-bottom { flex-direction: column-reverse; text-align: center; } .ft-bottom .social-wrap { flex-direction: column; gap: 6px; } }
         /* التذييل يمتد على عرض الصفحة بدل التضييق في الوسط */
         @media (min-width: 992px) { #siteFooter .ft-wide { max-width: min(1600px, 94vw); } }
         .ft-contact p { margin-bottom: 8px; }
-        .ft-hr { border-color: rgba(197,160,89,.3); margin: 10px 0 18px; }
+        .ft-hr { border-color: rgba(197,160,89,.3); margin: 6px 0 14px; }
         .ft-social { margin-bottom: 14px; }
         @media (max-width: 767px) {
             footer { padding: 30px 0 calc(24px + env(safe-area-inset-bottom)) !important; }
@@ -792,18 +801,18 @@ small{font-size:max(.8125rem,80%)}
 
 <footer id="siteFooter"{% if section_bgs.footer and section_bgs.footer.bg_color %} style="{{ section_bgs.footer.bg_css }}"{% endif %}>
     <div class="container ft-wide">
-        <div class="row ft-head align-items-center">
-            <div class="col-auto mb-3">{% if settings and settings.site_logo %}<img src="{{ settings.site_logo.url }}" alt="شعار الجائزة" class="footer-logo-img">{% endif %}</div>
-            <div class="col mb-3"><h4 class="footer-title mb-1">جائزة انتصار عباس جردانة للثقافة والتعليم</h4><p style="color: #aaa; font-size: 0.9rem; margin: 0;">Intisar Abbas Jardaneh Award</p></div>
-        </div>
         <div class="row">
-            <div class="col-md-5 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">عن الجائزة</h5><p class="mb-0" style="color: #ccc; font-size: 0.9rem; line-height: 1.8;">{{ footer.about_text }}</p></div>
+            <div class="col-md-5 ft-col {{ vis.footer_cols }}">
+                <div class="ft-brand">{% if settings and settings.site_logo %}<img src="{{ settings.site_logo.url }}" alt="شعار الجائزة" class="footer-logo-img">{% endif %}<div><h4 class="footer-title mb-1">جائزة انتصار عباس جردانة للثقافة والتعليم</h4><p class="ft-en">Intisar Abbas Jardaneh Award</p></div></div>
+                <p class="mb-0" style="color: #ccc; font-size: 0.9rem; line-height: 1.8;">{{ footer.about_text }}</p></div>
             <div class="col-md-3 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">روابط سريعة</h5><div class="footer-links ft-quick"><a href="{% url 'home' %}#about">الرؤية والرسالة</a><a href="{% url 'home' %}#fields">المجالات</a><a href="{% url 'home' %}#apply">التقديم</a><a href="{% url 'submit_project' %}">نموذج التسجيل</a><a href="{% url 'systems_portal' %}">بوابة أنظمة العمل</a></div></div>
             <div class="col-md-4 ft-col {{ vis.footer_cols }}"><h5 class="footer-title">تواصل معنا</h5><div class="footer-links ft-contact"><p><i class="fas fa-envelope ms-2" style="color: var(--gold);"></i> {{ footer.email }}</p><p><i class="fas fa-phone ms-2" style="color: var(--gold);"></i> <span dir="ltr">{{ footer.phone }}</span></p><p><i class="fas fa-map-marker-alt ms-2" style="color: var(--gold);"></i> {{ footer.address }}</p></div></div>
         </div>
         <hr class="ft-hr">
-        {% if portal.social_in_footer and social_links %}<div class="text-center ft-social {{ vis.footer_social }}">{% include 'award/_social.html' %}</div>{% endif %}
-        <div class="text-center ft-copy {{ vis.footer_copy }}" style="color: #b9b9b0; font-size: 0.85rem;"><p class="mb-0">{{ footer.copyright_text }}</p></div>
+        <div class="ft-bottom">
+            <div class="ft-copy {{ vis.footer_copy }}"><p class="mb-0">{{ footer.copyright_text }}</p></div>
+            {% if portal.social_in_footer and social_links %}<div class="ft-social {{ vis.footer_social }}">{% include 'award/_social.html' %}</div>{% endif %}
+        </div>
     </div>
 </footer>
 
