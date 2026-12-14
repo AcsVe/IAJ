@@ -8,4 +8,4 @@ venv/bin/python manage.py migrate --noinput
 venv/bin/python manage.py collectstatic --noinput >/dev/null
 sudo systemctl restart iaj
 git log -1 --oneline
-echo "✓ تم التحديث"
+echo "Update done"

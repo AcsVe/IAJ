@@ -22,10 +22,10 @@ PGVER=18
 
 say() { printf '\n\033[1;33m== %s ==\033[0m\n' "$*"; }
 
-[ -n "$SITE_URL" ] || { echo "اكتب عنوان الموقع: bash oracle_setup.sh https://test.iajaward.org [TOKEN]"; exit 1; }
+[ -n "$SITE_URL" ] || { echo "Usage: bash oracle_setup.sh https://example.org [TOKEN]"; exit 1; }
 DUMP=$(ls -t "$SRC"/db/*.dump* 2>/dev/null | head -1 || true)
-[ -n "$DUMP" ] || { echo "لم أجد ملف .dump في $SRC/db — انسخ النسخة الاحتياطية أولاً"; exit 1; }
-[ -d "$SRC/media" ] || echo "تنبيه: لا يوجد $SRC/media — سيعمل الموقع بدون الصور القديمة"
+[ -n "$DUMP" ] || { echo "No .dump file found in $SRC/db - copy the backup first"; exit 1; }
+[ -d "$SRC/media" ] || echo "Warning: $SRC/media not found - the site will run without the old media"
 
 say "1/8 تثبيت الحزم"
 sudo apt-get update -y
@@ -64,7 +64,7 @@ python3 -m venv "$APP/venv"
 "$APP/venv/bin/pip" install -q -r "$APP/requirements.txt"
 
 say "5/8 استرجاع البيانات والصور"
-echo "ملف القاعدة: $DUMP"
+echo "Database dump: $DUMP"
 PGPASSWORD="$DBPASS" /usr/lib/postgresql/$PGVER/bin/pg_restore -h localhost -U iaj --no-owner --no-privileges -d iaj "$DUMP"
 if [ -d "$SRC/media" ]; then rm -rf "$APP/media"; cp -r "$SRC/media" "$APP/media"; fi
 mkdir -p "$APP/media" "$APP/backups" "$APP/logs"
@@ -114,7 +114,7 @@ sudo systemctl enable --now iaj
 sudo systemctl restart iaj
 ( crontab -l 2>/dev/null | grep -v 'manage.py backup_site' ; echo "0 2 * * * cd $APP && venv/bin/python manage.py backup_site >> $APP/logs/backup.log 2>&1" ) | crontab -
 sleep 4
-curl -fsS -o /dev/null -w "الموقع يرد محلياً: HTTP %{http_code}\n" http://127.0.0.1:8000/ || echo "تنبيه: الموقع لم يرد — راجع: sudo journalctl -u iaj -n 50"
+curl -fsS -o /dev/null -w "Site answers locally: HTTP %{http_code}\n" http://127.0.0.1:8000/ || echo "Warning: site did not answer - see: sudo journalctl -u iaj -n 50"
 
 say "8/8 Cloudflare Tunnel"
 if ! command -v cloudflared >/dev/null; then
@@ -125,15 +125,15 @@ fi
 if [ -n "$CF_TOKEN" ]; then
   sudo cloudflared service uninstall >/dev/null 2>&1 || true
   sudo cloudflared service install "$CF_TOKEN"
-  echo "✓ النفق مثبّت — تأكد في لوحة Cloudflare أن حالته Healthy"
+  echo "OK: tunnel installed - check in Cloudflare that it is Healthy"
 else
-  echo "لم يُعطَ رمز نفق. لاحقاً: sudo cloudflared service install <TOKEN>"
+  echo "No tunnel token given. Later: sudo cloudflared service install <TOKEN>"
 fi
 
 say "تم"
-echo "الموقع: $SITE_URL   (محلياً على الخادم: http://127.0.0.1:8000)"
-echo "أوامر مفيدة:"
-echo "  sudo systemctl status iaj        حالة الموقع"
-echo "  sudo systemctl restart iaj       إعادة التشغيل"
-echo "  sudo journalctl -u iaj -f        السجل المباشر"
-echo "  bash $APP/deploy/oracle_update.sh  تحديث الكود من GitHub"
+echo "Site: $SITE_URL   (local: http://127.0.0.1:8000)"
+echo "Useful commands:"
+echo "  sudo systemctl status iaj        status"
+echo "  sudo systemctl restart iaj       restart"
+echo "  sudo journalctl -u iaj -f        live log"
+echo "  bash $APP/deploy/oracle_update.sh  update code from GitHub"
