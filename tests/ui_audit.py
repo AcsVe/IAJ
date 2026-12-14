@@ -49,7 +49,7 @@ ROLES = {
     'judge': ['/judge/'],
     'admin': ['/manage/', '/manage/submissions/', '/manage/submissions/{sub}/', '/manage/results/', '/manage/judges/',
               '/manage/committees/', '/manage/announcements/', '/manage/schools/', '/manage/appeals/', '/manage/post/',
-              '/manage/tools/', '/manage/audit/', '/admin/', '/admin/status/', '/admin/guide/'],
+              '/manage/tools/', '/manage/audit/', '/admin/', '/admin/status/', '/admin/guide/', '/admin/add-judge/'],
 }
 
 AUDIT_JS = r"""(args) => {

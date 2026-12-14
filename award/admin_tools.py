@@ -270,3 +270,57 @@ def preview(request, app_label, model_name):
         out = HttpResponse(resp.content, status=resp.status_code, content_type=resp.get('Content-Type', 'text/html'))
     out['Cache-Control'] = 'no-store'
     return out
+
+
+# =====================================================================
+#   إضافة محكّم (نموذج واحد: الحساب + اللجنة + الدعوة)
+# =====================================================================
+@staff_member_required
+def add_judge(request):
+    from django import forms
+    from django.contrib import messages
+    from django.contrib.auth.models import User
+    from django.core.exceptions import PermissionDenied
+    from django.db.models import Q
+    from django.shortcuts import redirect
+    from .models import Field, JudgingCommittee, Profile
+    from .admin_portal import _send_invite
+
+    if not (request.user.is_superuser or request.user.has_perm('award.add_profile')):
+        raise PermissionDenied
+
+    class JudgeForm(forms.Form):
+        name = forms.CharField(label='اسم المحكّم', max_length=150)
+        email = forms.EmailField(label='البريد الإلكتروني (للدخول)')
+        phone = forms.CharField(label='الهاتف (اختياري)', max_length=30, required=False)
+        specialty = forms.CharField(label='التخصص (اختياري)', max_length=255, required=False)
+        fields_ = forms.ModelMultipleChoiceField(label='مجالات التحكيم', queryset=Field.objects.all(), required=False,
+                                                 widget=forms.CheckboxSelectMultiple)
+        committees = forms.ModelMultipleChoiceField(label='اللجان', queryset=JudgingCommittee.objects.all(), required=False,
+                                                    widget=forms.CheckboxSelectMultiple)
+        send_invite = forms.BooleanField(label='إرسال دعوة بالبريد ليختار كلمة المرور', required=False, initial=True)
+
+        def clean_email(self):
+            e = self.cleaned_data['email'].strip().lower()
+            if User.objects.filter(Q(email__iexact=e) | Q(username__iexact=e)).exists():
+                raise forms.ValidationError('يوجد حساب بهذا البريد.')
+            return e
+
+    form = JudgeForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        d = form.cleaned_data
+        user = User.objects.create_user(username=d['email'], email=d['email'], first_name=d['name'][:150])
+        user.set_unusable_password()
+        user.save()
+        prof = Profile.objects.create(user=user, role='judge', contact_person=d['name'], phone=d['phone'], specialty=d['specialty'])
+        prof.judge_fields.set(d['fields_'])
+        for c in d['committees']:
+            c.members.add(user)
+        if d['send_invite']:
+            _send_invite(request, user)
+            messages.success(request, f'أُضيف المحكّم {d["name"]} وأُرسلت دعوة إلى {d["email"]}.')
+        else:
+            messages.success(request, f'أُضيف المحكّم {d["name"]}. لم تُرسل دعوة.')
+        return redirect('admin_add_judge')
+    ctx = {**admin.site.each_context(request), 'title': 'إضافة محكّم', 'form': form}
+    return render(request, 'admin/iaj_add_judge.html', ctx)

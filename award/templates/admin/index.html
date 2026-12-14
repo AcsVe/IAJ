@@ -4,6 +4,7 @@
   <a href="{% url 'admin_site_status' %}"><b>🔎 حالة الموقع</b><span>ما الظاهر وما المخفي ولماذا — مع رابط الإصلاح</span></a>
   <a href="{% url 'admin_roles_guide' %}"><b>🧭 دليل الأدوار والمصطلحات</b><span>من يدير ماذا، وأين، ومعنى كل مسمى</span></a>
   {% if user.is_superuser or perms.award.view_submission %}<a href="/manage/"><b>🏆 لوحة إدارة الجائزة</b><span>الطلبات والتحكيم والنتائج والإعلانات (مدير الجائزة)</span></a>{% endif %}
+  {% if user.is_superuser or perms.award.add_profile %}<a href="{% url 'admin_add_judge' %}"><b>⚖️ إضافة محكّم</b><span>حساب المحكّم والدعوة واللجنة في نموذج واحد</span></a>{% endif %}
   <a href="/" target="_blank" rel="noopener"><b>🏅 موقع الجائزة</b><span>يفتح الموقع كما يراه الزوار</span></a>
   {% if user.is_superuser %}<a href="/systems/" target="_blank" rel="noopener"><b>🌐 بوابة أنظمة العمل</b><span>الصفحة التي تعرّف بالأنظمة، كما يراها الزوار</span></a>{% endif %}
   {% if perms.award.change_workportalsystem %}<a href="/admin/award/workportalsystem/"><b>🧩 بطاقات بوابة الأنظمة</b><span>الأسماء والروابط والأوصاف والترتيب والإظهار</span></a>{% endif %}
