@@ -370,3 +370,56 @@ def add_user(request):
     ctx = {**admin.site.each_context(request), 'title': 'إضافة مستخدم للوحة', 'form': form,
            'intro': 'اكتب الاسم والبريد واختر الدور فقط. تصله دعوة بالبريد ليختار كلمة المرور بنفسه، ولا حاجة لضبط أي صلاحيات.'}
     return render(request, 'admin/iaj_add_judge.html', ctx)
+
+
+# =====================================================================
+#   فيديو البطاقة الرئيسية — صفحة واحدة بسيطة (بدل حقول متفرقة في الإعدادات)
+# =====================================================================
+@staff_member_required
+def hero_video(request):
+    from django import forms
+    from django.contrib import messages
+    from django.core.exceptions import PermissionDenied
+    from django.shortcuts import redirect
+    from .models import HeroSlide, SiteSetting
+
+    if not (request.user.is_superuser or request.user.has_perm('award.change_sitesetting')):
+        raise PermissionDenied
+    st = SiteSetting.objects.first() or SiteSetting.objects.create()
+
+    class VideoForm(forms.Form):
+        file = forms.FileField(label='رفع فيديو جديد (mp4)', required=False)
+        youtube = forms.URLField(label='أو رابط فيديو يوتيوب', required=False)
+        remove = forms.BooleanField(label='حذف الفيديو الحالي', required=False)
+
+        def clean_file(self):
+            f = self.cleaned_data.get('file')
+            if f and not f.name.lower().endswith(('.mp4', '.webm', '.mov', '.m4v')):
+                raise forms.ValidationError('اختر ملف فيديو (mp4 أو webm).')
+            return f
+
+    form = VideoForm(request.POST or None, request.FILES or None, initial={'youtube': st.hero_side_video_url or ''})
+    if request.method == 'POST' and form.is_valid():
+        d = form.cleaned_data
+        if d['remove']:
+            if st.hero_side_video:
+                st.hero_side_video.delete(save=False)
+            st.hero_side_video = None
+            st.hero_side_video_url = ''
+            msg = 'حُذف الفيديو.'
+        else:
+            if d['file']:
+                st.hero_side_video = d['file']
+                st.hero_side_video_url = ''
+            elif d['youtube'] != (st.hero_side_video_url or ''):
+                st.hero_side_video_url = d['youtube']
+                if d['youtube'] and st.hero_side_video:
+                    st.hero_side_video.delete(save=False)
+                    st.hero_side_video = None
+            msg = 'حُفظ الفيديو.'
+        st.save()
+        messages.success(request, msg)
+        return redirect('admin_hero_video')
+    ctx = {**admin.site.each_context(request), 'title': 'فيديو البطاقة الرئيسية', 'form': form, 'setting': st,
+           'slides_n': HeroSlide.objects.filter(is_active=True).count()}
+    return render(request, 'admin/iaj_hero_video.html', ctx)

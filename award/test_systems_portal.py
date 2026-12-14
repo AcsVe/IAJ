@@ -146,6 +146,18 @@ class SystemsPortalTest(TestCase):
         r = self.client.get('/admin/auth/user/add/')
         self.assertEqual((r.status_code, r['Location']), (302, '/admin/add-user/'))
 
+    def test_hero_video_page(self):
+        from django.contrib.auth.models import User
+        from award.models import SiteSetting
+        self.client.force_login(User.objects.create_superuser('root6', 'r6@x.test', 'Pass-12345-x'))
+        self.assertEqual(self.client.get('/admin/hero-video/').status_code, 200)
+        r = self.client.post('/admin/hero-video/', {'youtube': 'https://www.youtube.com/watch?v=abc123'})
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('abc123', SiteSetting.objects.first().hero_side_video_url)
+        r = self.client.post('/admin/hero-video/', {'remove': 'on', 'youtube': ''})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(SiteSetting.objects.first().hero_side_video_url, '')
+
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser('root2', 'r2@x.test', 'Pass-12345-x'))
