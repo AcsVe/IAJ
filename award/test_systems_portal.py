@@ -128,6 +128,19 @@ class SystemsPortalTest(TestCase):
         self.client.force_login(ed)
         self.assertEqual(self.client.get('/admin/add-judge/').status_code, 403)
 
+    def test_add_user_page_creates_editor_without_portal(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser('root4', 'r4@x.test', 'Pass-12345-x'))
+        self.assertEqual(self.client.get('/admin/add-user/').status_code, 200)
+        r = self.client.post('/admin/add-user/', {'name': 'منى', 'email': 'M@x.test', 'role': 'editor'})
+        self.assertEqual(r.status_code, 302)
+        u = User.objects.get(email='m@x.test')
+        self.assertTrue(u.is_staff and not u.is_superuser)
+        self.assertTrue(u.has_perm('award.change_news'))
+        self.assertFalse(u.has_perm('award.change_workportalsystem'))
+        self.client.force_login(u)
+        self.assertEqual(self.client.get('/admin/add-user/').status_code, 403)
+
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser('root2', 'r2@x.test', 'Pass-12345-x'))

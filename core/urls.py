@@ -16,6 +16,7 @@ _reset = dict(
 urlpatterns = [
     path('admin/search/', views.admin_global_search, name='admin_global_search'),
     path('admin/status/', admin_tools.site_status, name='admin_site_status'),
+    path('admin/add-user/', admin_tools.add_user, name='admin_add_user'),
     path('admin/add-judge/', admin_tools.add_judge, name='admin_add_judge'),
     path('admin/guide/', admin_tools.roles_guide, name='admin_roles_guide'),
     path('admin/preview/<str:app_label>/<str:model_name>/', admin_tools.preview, name='admin_preview'),

@@ -412,11 +412,11 @@ class ProfileAddForm(forms.ModelForm):
         return e
 
 
-def _send_invite(request, user):
+def _send_invite(request, user, intro=None):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     role = getattr(getattr(user, 'profile', None), 'role', 'school')
-    intro = ('تمت دعوتك كمحكّم في جائزة انتصار عباس جردانة.' if role == 'judge'
+    intro = intro or ('تمت دعوتك كمحكّم في جائزة انتصار عباس جردانة.' if role == 'judge'
              else 'تم إنشاء حساب لمدرستكم في جائزة انتصار عباس جردانة.')
     send_email(user.email, 'دعوة إلى حسابك — جائزة انتصار عباس جردانة',
                f"مرحباً {user.first_name or ''}،\n{intro}\nاضغط الزر لاختيار كلمة المرور ثم الدخول. الرابط صالح 3 أيام.",
