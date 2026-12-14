@@ -103,6 +103,14 @@ class SystemsPortalTest(TestCase):
             self.assertEqual(self.client.get(u).status_code, 200, u)
         self.assertIn('بوابة أنظمة العمل', self.client.get('/admin/').content.decode())
 
+    def test_editor_does_not_see_portal_links(self):
+        from django.contrib.auth.models import User
+        u = User.objects.create_user('ed', 'e@x.test', 'Pass-12345-x', is_staff=True)
+        self.client.force_login(u)
+        html = self.client.get('/admin/').content.decode()
+        self.assertNotIn('/systems/', html)
+        self.assertNotIn('workportal', html)
+
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser('root2', 'r2@x.test', 'Pass-12345-x'))
