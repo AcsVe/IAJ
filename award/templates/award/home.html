@@ -1238,16 +1238,16 @@ section#{{ sid }} .timeline-date {
 
 <!-- ========== قسم الرعاة ========== -->
 <style>
-.sponsor-marquee-section { padding: 22px 0; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); overflow: hidden; direction: ltr; }
-#sponsors .sponsor-header { direction: rtl; margin-bottom: 12px; }
-.sponsor-marquee-wrapper { overflow: hidden; position: relative; width: 100%; padding: 8px 0; }
+.sponsor-marquee-section { padding: 40px 0; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); overflow: hidden; direction: ltr; }
+#sponsors .sponsor-header { direction: rtl; margin-bottom: 30px; }
+.sponsor-marquee-wrapper { overflow: hidden; position: relative; width: 100%; padding: 20px 0; }
 .sponsor-marquee-wrapper::before, .sponsor-marquee-wrapper::after { content: ''; position: absolute; top: 0; bottom: 0; width: 100px; z-index: 2; pointer-events: none; }
 .sponsor-marquee-wrapper::before { left: 0; background: linear-gradient(to right, #f8f9fa, transparent); }
 .sponsor-marquee-wrapper::after { right: 0; background: linear-gradient(to left, #f8f9fa, transparent); }
 .sponsor-marquee-track { display: flex; align-items: center; gap: 60px; animation: marquee-scroll 40s linear infinite; width: max-content; }
 .sponsor-marquee-track:hover { animation-play-state: paused; }
 @keyframes marquee-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-.sponsor-logo { flex-shrink: 0; height: 64px; width: auto; max-width: 200px; object-fit: contain; opacity: 0.85; transition: all 0.3s ease; cursor: pointer; border-radius: 8px; padding: 10px 20px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.sponsor-logo { flex-shrink: 0; height: 80px; width: auto; max-width: 200px; object-fit: contain; opacity: 0.85; transition: all 0.3s ease; cursor: pointer; border-radius: 8px; padding: 10px 20px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 .sponsor-logo:hover { opacity: 1; transform: scale(1.08); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
 .sponsors-empty-msg { text-align: center; padding: 40px 20px; color: #6c757d; font-size: 1.3rem; direction: rtl; }
 
