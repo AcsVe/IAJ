@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .jf { max-width: 640px; }
+  .jf .row { margin: 0 0 16px; }
+  .jf label { display: block; font-weight: 700; margin: 0 0 6px; }
+  .jf input[type=text], .jf input[type=email] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; }
+  .jf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .jf ul label { font-weight: 400; display: inline; }
+  .jf .err { color: #ba2121; font-size: 13px; margin-top: 4px; }
+</style>
+<p>أدخل بيانات المحكّم هنا فقط: يُنشأ حسابه، ويُضاف إلى اللجان المختارة، وتصله دعوة بالبريد ليختار كلمة المرور بنفسه.</p>
+<form method="post" class="jf">{% csrf_token %}
+  {% for f in form %}
+  <div class="row">
+    {% if f.name == 'send_invite' %}<label>{{ f }} {{ f.label }}</label>
+    {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+    {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <input type="submit" value="إضافة المحكّم" class="default">
+</form>
+{% endblock %}

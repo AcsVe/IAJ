@@ -111,6 +111,23 @@ class SystemsPortalTest(TestCase):
         self.assertNotIn('/systems/', html)
         self.assertNotIn('workportal', html)
 
+    def test_add_judge_page(self):
+        from django.contrib.auth.models import User
+        from award.models import Profile, JudgingCommittee
+        self.client.force_login(User.objects.create_superuser('root3', 'r3@x.test', 'Pass-12345-x'))
+        c = JudgingCommittee.objects.create(name='لجنة العلوم')
+        self.assertEqual(self.client.get('/admin/add-judge/').status_code, 200)
+        r = self.client.post('/admin/add-judge/', {'name': 'سامي', 'email': 'J@X.test', 'committees': [c.pk]})
+        self.assertEqual(r.status_code, 302)
+        u = User.objects.get(email='j@x.test')
+        self.assertEqual(u.profile.role, 'judge')
+        self.assertIn(u, c.members.all())
+        r = self.client.post('/admin/add-judge/', {'name': 'مكرر', 'email': 'j@x.test'})
+        self.assertEqual(r.status_code, 200)
+        ed = User.objects.create_user('ed2', 'e2@x.test', 'Pass-12345-x', is_staff=True)
+        self.client.force_login(ed)
+        self.assertEqual(self.client.get('/admin/add-judge/').status_code, 403)
+
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser('root2', 'r2@x.test', 'Pass-12345-x'))
