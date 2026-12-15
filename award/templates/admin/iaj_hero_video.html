@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .hv { max-width: 640px; }
+  .hv .row { margin: 0 0 16px; }
+  .hv label { display: block; font-weight: 700; margin: 0 0 6px; }
+  .hv input[type=url] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; }
+  .hv .cur { padding: 12px 14px; border-radius: 10px; background: var(--darkened-bg, #f4f4f4); margin: 0 0 18px; }
+  .hv .err { color: #ba2121; font-size: 13px; margin-top: 4px; }
+  .hv .warn { font-size: 13px; color: var(--body-quiet-color, #666); margin: 0 0 18px; }
+</style>
+<div class="hv">
+  <div class="cur"><b>الحالة الآن:</b>
+    {% if setting.hero_side_video %}فيديو مرفوع: <bdi dir="ltr">{{ setting.hero_side_video.name }}</bdi>
+    {% elif setting.hero_side_video_url %}فيديو يوتيوب: <bdi dir="ltr">{{ setting.hero_side_video_url }}</bdi>
+    {% else %}لا يوجد فيديو.{% endif %}
+  </div>
+  {% if slides_n %}<p class="warn">يوجد {{ slides_n }} شريحة مفعّلة في «بطاقة الفيديو والصور — الشرائح»، والبطاقة تعرض الشرائح بدل هذا الفيديو.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for f in form %}
+    <div class="row">
+      {% if f.name == 'remove' %}<label>{{ f }} {{ f.label }}</label>
+      {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+      {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <input type="submit" value="حفظ" class="default">
+  </form>
+</div>
+{% endblock %}
