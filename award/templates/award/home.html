@@ -1757,6 +1757,19 @@ document.querySelectorAll('.vis-no-phone, .vis-no-desk, .vis-none').forEach(func
     if (!stats || !hero) return;
     var credits = hero.querySelector('.side-credits');
     function align() {
+        if (window.innerWidth < 768) {
+            // الهاتف: شارة الأفلام بين نهاية البطاقة (الفيديو + الصندوق الشفاف) وبداية الأرقام — فلا يغطي الصندوقُ عنوانَها
+            stats.style.cssText = '';
+            if (!credits) return;
+            credits.style.cssText = '';
+            var hh = hero.getBoundingClientRect(), stack = hero.querySelector('.yt-stack');
+            if (!stack || !stack.offsetParent) return;
+            var top = stack.getBoundingClientRect().bottom - hh.top + 6;
+            var st = stats.getBoundingClientRect(), limit = (st.height ? st.top - hh.top : hh.height - 70) - 6;
+            credits.style.top = top + 'px'; credits.style.bottom = 'auto';
+            credits.style.height = Math.max(70, limit - top) + 'px';
+            return;
+        }
         if (window.innerWidth < 992) { stats.style.cssText = ''; if (credits) credits.style.cssText = ''; return; }
         var h = hero.getBoundingClientRect(), video = hero.querySelector('.yt-card'), card = hero.querySelector('.yt-stack .hero-transparent-card');
         if (card && !card.offsetParent) card = null;          // مخفية من «إظهار الأقسام»
