@@ -5,7 +5,7 @@
   <a href="{% url 'admin_roles_guide' %}"><b>🧭 دليل الأدوار والمصطلحات</b><span>من يدير ماذا، وأين، ومعنى كل مسمى</span></a>
   {% if user.is_superuser or perms.award.view_submission %}<a href="/manage/"><b>🏆 لوحة إدارة الجائزة</b><span>الطلبات والتحكيم والنتائج والإعلانات (مدير الجائزة)</span></a>{% endif %}
   {% if user.is_superuser %}<a href="{% url 'admin_add_user' %}"><b>👤 إضافة مستخدم للوحة</b><span>محرر محتوى أو مدير جائزة، بدون صلاحيات معقدة</span></a>{% endif %}
-  {% if perms.award.change_sitesetting %}<a href="{% url 'admin_hero_video' %}"><b>🎬 فيديو البطاقة الرئيسية</b><span>رفع فيديو أو رابط يوتيوب أو حذفه — في صفحة واحدة</span></a>{% endif %}
+  {% if user.is_superuser or perms.award.change_heroslide %}<a href="{% url 'admin_hero_slides' %}"><b>🎬 شرائح البطاقة الرئيسية</b><span>صور وفيديو تتبدّل تلقائياً أعلى الموقع — أضف ورتّب وأخفِ</span></a>{% endif %}
   {% if user.is_superuser or perms.award.add_profile %}<a href="{% url 'admin_add_judge' %}"><b>⚖️ إضافة محكّم</b><span>حساب المحكّم والدعوة واللجنة في نموذج واحد</span></a>{% endif %}
   <a href="/" target="_blank" rel="noopener"><b>🏅 موقع الجائزة</b><span>يفتح الموقع كما يراه الزوار</span></a>
 </div>

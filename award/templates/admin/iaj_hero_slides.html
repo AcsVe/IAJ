@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .hs { max-width: 820px; }
+  .hs h2 { margin: 22px 0 10px; font-size: 17px; }
+  .hs .note { color: var(--body-quiet-color, #666); font-size: 13px; margin: 0 0 14px; line-height: 1.7; }
+  .hs .box { padding: 14px 16px; border-radius: 12px; background: var(--darkened-bg, #f4f4f4); margin: 0 0 14px; }
+  .hs .row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline-color, #ddd); flex-wrap: wrap; }
+  .hs .row:last-child { border-bottom: 0; }
+  .hs .thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; background: #222; flex: none; }
+  .hs .ph { width: 96px; height: 54px; border-radius: 8px; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+  .hs .info { flex: 1; min-width: 140px; }
+  .hs .info small { display: block; color: var(--body-quiet-color, #666); }
+  .hs .off { opacity: .6; }
+  .hs form.inl { display: inline; margin: 0; }
+  .hs button, .hs input[type=submit] { padding: 7px 12px; font-size: 14px; cursor: pointer; }
+  .hs .del { color: #ba2121; }
+  .hs label { display: block; font-weight: 700; margin: 12px 0 5px; }
+  .hs input[type=text], .hs input[type=url], .hs input[type=number] { width: 100%; box-sizing: border-box; padding: 9px; font-size: 15px; }
+  .hs input[type=number] { width: 90px; }
+</style>
+<div class="hs">
+  <p class="note">هذه الشرائح تظهر في بطاقة الصور والفيديو أعلى الصفحة الرئيسية للموقع، وتتبدّل تلقائياً إذا كان عددها اثنتين فأكثر. أي إضافة أو إخفاء أو حذف يظهر على الموقع مباشرة.</p>
+
+  <h2>الشرائح الحالية ({{ slides|length }})</h2>
+  {% if legacy %}<div class="box">البطاقة تعرض الآن «{{ legacy }}» وحده. عند إضافة أول شريحة يصير هذا الفيديو الشريحة الأولى تلقائياً ولا يختفي.</div>{% endif %}
+  <div class="box">
+    {% for sl in slides %}
+    <div class="row{% if not sl.is_active %} off{% endif %}">
+      {% if sl.kind == 'image' %}<img class="thumb" src="{{ sl.media_file.url }}" alt="">
+      {% elif sl.kind == 'youtube' %}<img class="thumb" src="https://i.ytimg.com/vi/{{ sl.youtube_id }}/mqdefault.jpg" alt="">
+      {% elif sl.poster %}<img class="thumb" src="{{ sl.poster.url }}" alt="">
+      {% else %}<div class="ph">🎬</div>{% endif %}
+      <div class="info"><b>{{ forloop.counter }}.</b> {% if sl.kind == 'image' %}صورة{% elif sl.kind == 'youtube' %}فيديو يوتيوب{% elif sl.kind == 'video' %}فيديو{% else %}ملف غير صالح{% endif %}
+        {% if sl.title %}— <bdi>{{ sl.title }}</bdi>{% endif %}
+        <small>{% if sl.is_active %}ظاهرة{% else %}مخفية{% endif %}</small></div>
+      <form class="inl" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ sl.pk }}"><button name="action" value="up" title="أعلى"{% if forloop.first %} disabled{% endif %}>▲</button> <button name="action" value="down" title="أسفل"{% if forloop.last %} disabled{% endif %}>▼</button></form>
+      <form class="inl" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ sl.pk }}"><button name="action" value="toggle">{% if sl.is_active %}إخفاء{% else %}إظهار{% endif %}</button></form>
+      <form class="inl" method="post" onsubmit="return confirm('حذف هذه الشريحة نهائياً؟');">{% csrf_token %}<input type="hidden" name="id" value="{{ sl.pk }}"><button class="del" name="action" value="delete">حذف</button></form>
+    </div>
+    {% empty %}<p class="note" style="margin:0">لا توجد شرائح بعد. أضف أول شريحة من النموذج أدناه.</p>{% endfor %}
+  </div>
+
+  <h2>إضافة شريحة</h2>
+  <form method="post" enctype="multipart/form-data" class="box">{% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <label for="f">صورة أو فيديو (jpg، png، webp، mp4)</label>
+    <input type="file" id="f" name="file" accept="image/*,video/mp4,video/webm,video/quicktime">
+    <label for="y">أو رابط فيديو يوتيوب</label>
+    <input type="url" id="y" name="youtube" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
+    <label for="t">عنوان صغير على الشريحة (اختياري)</label>
+    <input type="text" id="t" name="title" maxlength="200">
+    <p style="margin:14px 0 0"><input type="submit" value="إضافة" class="default"></p>
+  </form>
+
+  <h2>مدة عرض كل شريحة</h2>
+  <form method="post" class="box">{% csrf_token %}
+    <input type="hidden" name="action" value="seconds">
+    <input type="number" name="seconds" min="2" max="60" value="{{ seconds }}"> ثانية
+    <input type="submit" value="حفظ" style="margin-inline-start:10px">
+    <p class="note" style="margin:8px 0 0">الفيديو لا يتبدّل أثناء تشغيله.</p>
+  </form>
+</div>
+{% endblock %}

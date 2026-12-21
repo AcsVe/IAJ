@@ -146,17 +146,43 @@ class SystemsPortalTest(TestCase):
         r = self.client.get('/admin/auth/user/add/')
         self.assertEqual((r.status_code, r['Location']), (302, '/admin/add-user/'))
 
-    def test_hero_video_page(self):
+    def test_hero_slides_page(self):
+        import tempfile
         from django.contrib.auth.models import User
-        from award.models import SiteSetting
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+        from award.models import HeroSlide, SiteSetting
         self.client.force_login(User.objects.create_superuser('root6', 'r6@x.test', 'Pass-12345-x'))
-        self.assertEqual(self.client.get('/admin/hero-video/').status_code, 200)
-        r = self.client.post('/admin/hero-video/', {'youtube': 'https://www.youtube.com/watch?v=abc123'})
-        self.assertEqual(r.status_code, 302)
-        self.assertIn('abc123', SiteSetting.objects.first().hero_side_video_url)
-        r = self.client.post('/admin/hero-video/', {'remove': 'on', 'youtube': ''})
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(SiteSetting.objects.first().hero_side_video_url, '')
+        st = SiteSetting.objects.first() or SiteSetting.objects.create()
+        st.hero_side_video_url = 'https://www.youtube.com/watch?v=old12345678'
+        st.save()
+        self.assertEqual(self.client.get('/admin/hero-slides/').status_code, 200)
+        self.assertEqual(self.client.get('/admin/hero-video/').status_code, 302)          # الصفحة القديمة تحوّل إلى الجديدة
+        png = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89'
+               b'\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7V\x8f]\x00\x00\x00\x00IEND\xaeB`\x82')
+        with tempfile.TemporaryDirectory() as tmp, override_settings(MEDIA_ROOT=tmp):
+            r = self.client.post('/admin/hero-slides/', {'action': 'add', 'file': SimpleUploadedFile('a.png', png, 'image/png')})
+            self.assertEqual(r.status_code, 302)
+            kinds = [x.kind for x in HeroSlide.objects.order_by('order')]
+            self.assertEqual(kinds, ['youtube', 'image'])       # الفيديو القديم صار الشريحة الأولى ولم يختفِ
+            self.assertEqual(self.client.post('/admin/hero-slides/', {'action': 'add', 'youtube': 'not a link'}).status_code, 302)
+            self.assertEqual(HeroSlide.objects.count(), 2)
+            img = HeroSlide.objects.get(media_type='image')
+            self.client.post('/admin/hero-slides/', {'action': 'up', 'id': img.pk})
+            self.assertEqual([x.kind for x in HeroSlide.objects.order_by('order')], ['image', 'youtube'])
+            self.client.post('/admin/hero-slides/', {'action': 'toggle', 'id': img.pk})
+            img.refresh_from_db()
+            self.assertFalse(img.is_active)
+            self.client.post('/admin/hero-slides/', {'action': 'seconds', 'seconds': '9'})
+            self.assertEqual(SiteSetting.objects.first().slide_seconds, 9)
+            self.client.post('/admin/hero-slides/', {'action': 'delete', 'id': img.pk})
+            self.assertEqual(HeroSlide.objects.count(), 1)
+
+    def test_hero_slides_forbidden_for_plain_staff(self):
+        from django.contrib.auth.models import User
+        User.objects.create_user('st1', 'st1@x.test', 'Pass-12345-x', is_staff=True)
+        self.client.login(username='st1', password='Pass-12345-x')
+        self.assertEqual(self.client.get('/admin/hero-slides/').status_code, 403)
 
     def test_admin_logout_goes_home(self):
         from django.contrib.auth.models import User
