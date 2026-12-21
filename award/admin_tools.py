@@ -377,49 +377,103 @@ def add_user(request):
 # =====================================================================
 @staff_member_required
 def hero_video(request):
-    from django import forms
+    """الصفحة القديمة: تُحوَّل إلى صفحة شرائح البطاقة الرئيسية الموحّدة."""
+    from django.shortcuts import redirect
+    return redirect('admin_hero_slides')
+
+
+@staff_member_required
+def hero_slides(request):
+    """شرائح البطاقة الرئيسية (صور وفيديو): إضافة وترتيب وإخفاء وحذف ومدة التبديل، في صفحة واحدة."""
     from django.contrib import messages
     from django.core.exceptions import PermissionDenied
     from django.shortcuts import redirect
-    from .models import HeroSlide, SiteSetting
+    from .models import HeroSlide, SiteSetting, youtube_id
+    from .site_cache import clear_home_bundle
+    from .storage import is_image_name
 
-    if not (request.user.is_superuser or request.user.has_perm('award.change_sitesetting')):
+    if not (request.user.is_superuser or request.user.has_perm('award.change_heroslide')):
         raise PermissionDenied
     st = SiteSetting.objects.first() or SiteSetting.objects.create()
+    VIDEO_EXT = ('.mp4', '.webm', '.mov', '.m4v')
 
-    class VideoForm(forms.Form):
-        file = forms.FileField(label='رفع فيديو جديد (mp4)', required=False)
-        youtube = forms.URLField(label='أو رابط فيديو يوتيوب', required=False)
-        remove = forms.BooleanField(label='حذف الفيديو الحالي', required=False)
+    def renumber():
+        for n, sl in enumerate(HeroSlide.objects.order_by('order', 'id'), start=1):
+            if sl.order != n:
+                HeroSlide.objects.filter(pk=sl.pk).update(order=n)
 
-        def clean_file(self):
-            f = self.cleaned_data.get('file')
-            if f and not f.name.lower().endswith(('.mp4', '.webm', '.mov', '.m4v')):
-                raise forms.ValidationError('اختر ملف فيديو (mp4 أو webm).')
-            return f
+    def adopt_old_video():
+        """أول شريحة تُضاف: الفيديو المفرد الحالي يصير شريحة أولى كي لا يختفي (وجود أي شريحة يلغي عرضه)."""
+        if HeroSlide.objects.exists():
+            return
+        poster = st.hero_side_image.name if st.hero_side_image else ''
+        if st.hero_side_video:
+            sl = HeroSlide(media_type='video', order=0, is_active=True, title='')
+            sl.media_file.name = st.hero_side_video.name
+            if poster:
+                sl.poster.name = poster
+            sl.save()
+        elif youtube_id(st.hero_side_video_url):
+            sl = HeroSlide(media_type='youtube', youtube_url=st.hero_side_video_url, order=0, is_active=True)
+            if poster:
+                sl.poster.name = poster
+            sl.save()
 
-    form = VideoForm(request.POST or None, request.FILES or None, initial={'youtube': st.hero_side_video_url or ''})
-    if request.method == 'POST' and form.is_valid():
-        d = form.cleaned_data
-        if d['remove']:
-            if st.hero_side_video:
-                st.hero_side_video.delete(save=False)
-            st.hero_side_video = None
-            st.hero_side_video_url = ''
-            msg = 'حُذف الفيديو.'
-        else:
-            if d['file']:
-                st.hero_side_video = d['file']
-                st.hero_side_video_url = ''
-            elif d['youtube'] != (st.hero_side_video_url or ''):
-                st.hero_side_video_url = d['youtube']
-                if d['youtube'] and st.hero_side_video:
-                    st.hero_side_video.delete(save=False)
-                    st.hero_side_video = None
-            msg = 'حُفظ الفيديو.'
-        st.save()
-        messages.success(request, msg)
-        return redirect('admin_hero_video')
-    ctx = {**admin.site.each_context(request), 'title': 'فيديو البطاقة الرئيسية', 'form': form, 'setting': st,
-           'slides_n': HeroSlide.objects.filter(is_active=True).count()}
-    return render(request, 'admin/iaj_hero_video.html', ctx)
+    if request.method == 'POST':
+        act = request.POST.get('action', '')
+        pk = request.POST.get('id', '')
+        if act == 'add':
+            f = request.FILES.get('file')
+            yt = (request.POST.get('youtube') or '').strip()
+            title = (request.POST.get('title') or '').strip()[:200]
+            if not f and not yt:
+                messages.error(request, 'اختر صورة أو فيديو، أو الصق رابط يوتيوب.')
+            elif f and not (is_image_name(f.name) or f.name.lower().endswith(VIDEO_EXT)):
+                messages.error(request, 'نوع الملف غير مدعوم. استخدم صورة (jpg أو png أو webp) أو فيديو (mp4).')
+            elif not f and not youtube_id(yt):
+                messages.error(request, 'رابط يوتيوب غير صحيح.')
+            else:
+                adopt_old_video()
+                last = HeroSlide.objects.order_by('-order').values_list('order', flat=True).first() or 0
+                if f:
+                    HeroSlide.objects.create(media_type='image' if is_image_name(f.name) else 'video', media_file=f,
+                                             title=title, order=last + 1, is_active=True)
+                else:
+                    HeroSlide.objects.create(media_type='youtube', youtube_url=yt, title=title, order=last + 1, is_active=True)
+                renumber()
+                messages.success(request, 'أُضيفت الشريحة وظهرت في البطاقة.')
+        elif act in ('up', 'down') and pk.isdigit():
+            renumber()
+            rows = list(HeroSlide.objects.order_by('order', 'id'))
+            ix = next((i for i, r in enumerate(rows) if r.pk == int(pk)), None)
+            if ix is not None:
+                j = ix - 1 if act == 'up' else ix + 1
+                if 0 <= j < len(rows):
+                    a, b = rows[ix], rows[j]
+                    HeroSlide.objects.filter(pk=a.pk).update(order=b.order)
+                    HeroSlide.objects.filter(pk=b.pk).update(order=a.order)
+        elif act == 'toggle' and pk.isdigit():
+            sl = HeroSlide.objects.filter(pk=pk).first()
+            if sl:
+                HeroSlide.objects.filter(pk=sl.pk).update(is_active=not sl.is_active)
+        elif act == 'delete' and pk.isdigit():
+            sl = HeroSlide.objects.filter(pk=pk).first()
+            if sl:
+                sl.delete()
+                renumber()
+                messages.success(request, 'حُذفت الشريحة.')
+        elif act == 'seconds':
+            try:
+                n = max(2, min(60, int(request.POST.get('seconds') or 6)))
+            except ValueError:
+                n = 6
+            SiteSetting.objects.filter(pk=st.pk).update(slide_seconds=n)
+            messages.success(request, 'حُفظت مدة العرض.')
+        clear_home_bundle()
+        return redirect('admin_hero_slides')
+
+    slides = list(HeroSlide.objects.order_by('order', 'id'))
+    legacy = '' if slides else ('فيديو مرفوع' if st.hero_side_video else 'فيديو يوتيوب' if youtube_id(st.hero_side_video_url) else '')
+    ctx = {**admin.site.each_context(request), 'title': 'شرائح البطاقة الرئيسية', 'slides': slides,
+           'seconds': st.slide_seconds, 'legacy': legacy}
+    return render(request, 'admin/iaj_hero_slides.html', ctx)

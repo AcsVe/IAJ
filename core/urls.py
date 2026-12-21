@@ -18,6 +18,7 @@ urlpatterns = [
     path('admin/status/', admin_tools.site_status, name='admin_site_status'),
     path('admin/add-user/', admin_tools.add_user, name='admin_add_user'),
     path('admin/hero-video/', admin_tools.hero_video, name='admin_hero_video'),
+    path('admin/hero-slides/', admin_tools.hero_slides, name='admin_hero_slides'),
     path('admin/add-judge/', admin_tools.add_judge, name='admin_add_judge'),
     path('admin/guide/', admin_tools.roles_guide, name='admin_roles_guide'),
     path('admin/preview/<str:app_label>/<str:model_name>/', admin_tools.preview, name='admin_preview'),
