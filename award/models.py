@@ -346,7 +346,7 @@ class HeroSlide(models.Model):
 
     class Meta:
         verbose_name = "شريحة (صورة / فيديو)"
-        verbose_name_plural = "بطاقة الفيديو والصور — الشرائح"
+        verbose_name_plural = "شرائح البطاقة الرئيسية"
         ordering = ['order', 'id']
 
     def __str__(self):

@@ -467,13 +467,13 @@ def hero_slides(request):
                 n = max(2, min(60, int(request.POST.get('seconds') or 6)))
             except ValueError:
                 n = 6
-            SiteSetting.objects.filter(pk=st.pk).update(slide_seconds=n)
-            messages.success(request, 'حُفظت مدة العرض.')
+            SiteSetting.objects.filter(pk=st.pk).update(slide_seconds=n, slide_show_timer=bool(request.POST.get('timer')))
+            messages.success(request, 'حُفظت إعدادات العرض.')
         clear_home_bundle()
         return redirect('admin_hero_slides')
 
     slides = list(HeroSlide.objects.order_by('order', 'id'))
     legacy = '' if slides else ('فيديو مرفوع' if st.hero_side_video else 'فيديو يوتيوب' if youtube_id(st.hero_side_video_url) else '')
     ctx = {**admin.site.each_context(request), 'title': 'شرائح البطاقة الرئيسية', 'slides': slides,
-           'seconds': st.slide_seconds, 'legacy': legacy}
+           'seconds': st.slide_seconds, 'timer': st.slide_show_timer, 'legacy': legacy}
     return render(request, 'admin/iaj_hero_slides.html', ctx)
