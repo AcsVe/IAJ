@@ -53,11 +53,12 @@
     <p style="margin:14px 0 0"><input type="submit" value="إضافة" class="default"></p>
   </form>
 
-  <h2>مدة عرض كل شريحة</h2>
+  <h2>إعدادات العرض</h2>
   <form method="post" class="box">{% csrf_token %}
     <input type="hidden" name="action" value="seconds">
     <input type="number" name="seconds" min="2" max="60" value="{{ seconds }}"> ثانية
-    <input type="submit" value="حفظ" style="margin-inline-start:10px">
+    <label style="font-weight:normal;margin:12px 0 0"><input type="checkbox" name="timer" {% if timer %}checked{% endif %}> إظهار شريط الوقت الرفيع أعلى البطاقة (يمتلئ حتى تتبدّل الشريحة)</label>
+    <p style="margin:12px 0 0"><input type="submit" value="حفظ"></p>
     <p class="note" style="margin:8px 0 0">الفيديو لا يتبدّل أثناء تشغيله.</p>
   </form>
 </div>

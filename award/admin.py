@@ -144,14 +144,6 @@ class TrackAdmin(admin.ModelAdmin):
 class SiteSettingAdmin(admin.ModelAdmin):
     fieldsets = (
         ('الشعار', {'fields': ('site_logo', ('logo_size', 'logo_size_scrolled', 'logo_size_mobile'))}),
-        ('بطاقة الفيديو/الصور بجانب النص المتحرك', {
-            'fields': ('slide_seconds', 'slide_show_timer', 'hero_side_video', 'hero_side_video_url', 'hero_side_image'),
-            'description': mark_safe(
-                'لعرض عدة صور وفيديوهات تتبدّل: أضفها من '
-                '<a href="/admin/award/heroslide/"><b>بطاقة الفيديو والصور — الشرائح</b></a>. '
-                'الحقول بالأسفل تُستخدم فقط إذا لم توجد شرائح. '
-                'النص تحت البطاقة من: <a href="/admin/award/herocard/"><b>النص تحت الفيديو/الصورة</b></a>.'),
-        }),
         ('العداد التنازلي', {'fields': ('registration_deadline', ('cd_show_days', 'cd_show_hours', 'cd_show_minutes', 'cd_show_seconds'))}),
     )
 
@@ -275,7 +267,7 @@ class ThemeSettingAdmin(admin.ModelAdmin):
                        'color_tl_title', 'color_tl_date', 'color_prize_title', 'color_prize_text', 'color_buttons',
                        'color_numbers', 'color_footer_title', 'color_footer_text', 'color_links'),
             'description': 'اختر اللون من المربع أو اكتب كوده. «✕ افتراضي» يرجع للون التصميم الأصلي. '
-                           'لألوان قسم معيّن (عنوانه ونصوصه) استخدم «صورة أعلى الصفحة وخلفيات الأقسام». '
+                           'لألوان قسم معيّن (عنوانه ونصوصه) استخدم «خلفيات الصفحة والأقسام». '
                            'لألوان نصوص البطاقة تحت الفيديو استخدم «بطاقة النصوص تحت الفيديو» و«النصوص المتبدّلة». '
                            'جرّب دائماً «👁 معاينة قبل الحفظ».',
         }),
@@ -660,6 +652,10 @@ def _grouped_app_list(self, request, app_label=None):
             m = by_name.get(obj_name)
             if m:
                 m = dict(m, name=label)
+                if obj_name == 'HeroSlide':      # مكان واحد لصور البطاقة: الصفحة المبسّطة
+                    from django.urls import reverse
+                    m['admin_url'] = reverse('admin_hero_slides')
+                    m['add_url'] = None
                 models_.append(m)
                 used.add(obj_name)
         if models_:

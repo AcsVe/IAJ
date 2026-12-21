@@ -58,3 +58,4 @@ Commands:
 - Submission files are private (`media/private/`): staff, owner, assigned judge only.
 - Admin: bulk status change with note, auto-assign, message schools/accounts, CSV export, add judge with email invite, facet counts on all filters.
 - `TIME_ZONE` now Asia/Amman. Tests: `python manage.py test award`. Email check: `test_email.bat`.
+- Admin: one place for the hero card — «شرائح البطاقة الرئيسية» (`/admin/hero-slides/`). The sidebar entries are renamed so none looks like another («الشعار والعداد التنازلي»، «خلفيات الصفحة والأقسام»)، and the hero-card fields were removed from the site settings form.
